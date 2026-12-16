@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогоднее приглашение на свидание</title>
+<meta name="claude:search" content="Новогодняя открытка-приглашение на свидание. Гостья отвечает «Да», ловит падающие сердца в мини-игре, листает карусель с вариантами, выбирает, чем заняться, день и время, и получает билет с готовым ответом, который можно скопировать. Тёмная зимняя ночь, падающий снег, гирлянда с огоньками, золотые акценты. Интерактивное приглашение, валентинка, invite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Manrope:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one glass card floating in a snowy night, garland across the top; steps swap inside the card. */
+:root {
+  color-scheme: dark;
+  --night: #081526;
+  --night-2: #10283f;
+  --pine: #0f3a33;
+  --snow: #f3f7fc;
+  --mist: #a9bdd4;
+  --gold: #ffcf7a;
+  --berry: #ef5a63;
+  --ice: #9fd6ff;
+  --glass: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.16);
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Fixed layer: the sky must not end where a tall card makes the page scroll */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(120% 80% at 50% 0%, var(--night-2) 0%, var(--night) 55%, #050d18 100%);
+}
+
+#snow, #confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snow { z-index: 0; }
+#confetti { z-index: 5; }
+
+.garland {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 70px;
+  z-index: 1;
+  pointer-events: none;
+}
+.garland path { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; }
+.garland circle { animation: twinkle 2.6s ease-in-out infinite; }
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 92px 16px 28px;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  padding: 34px 30px 30px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.step { display: flex; flex-direction: column; gap: 20px; }
+.step[hidden] { display: none; }
+.step { animation: rise 0.45s ease both; }
+@keyframes rise {
+  from { transform: translateY(10px); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--gold);
+}
+h1, h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(28px, 7.4vw, 42px); }
+h2 { font-size: clamp(22px, 5.6vw, 30px); }
+h1:focus, h2:focus { outline: none; }
+h1 em, h2 em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--gold), #ffe9bd 45%, var(--ice));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lead { margin: 0; color: var(--mist); max-width: 46ch; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn {
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform 0.25s cubic-bezier(.3, 1.4, .5, 1), box-shadow 0.25s, background 0.2s;
+}
+.btn-primary {
+  background: linear-gradient(180deg, #ffe0a3, var(--gold));
+  color: #2b1c04;
+  box-shadow: 0 10px 30px rgba(255, 207, 122, 0.35);
+}
+.btn-primary:hover { transform: translateY(-2px) scale(1.03); }
+.btn-primary:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--mist);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--snow);
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
+#no { position: relative; z-index: 3; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+
+.hint {
+  margin: 0;
+  min-height: 1.5em;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ice);
+}
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.options { display: grid; gap: 10px; }
+.options.days { grid-template-columns: repeat(3, 1fr); }
+.options.times { grid-template-columns: repeat(4, 1fr); }
+
+.opt { position: relative; display: block; }
+.opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.opt span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.opt b { font-weight: 700; }
+.opt small { color: var(--mist); font-size: 14px; line-height: 1.35; }
+.options.days .opt span, .options.times .opt span { align-items: center; text-align: center; padding: 10px 6px; }
+.options.days b { font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
+.options.times b { font-variant-numeric: tabular-nums; }
+.opt:hover span { background: rgba(255, 255, 255, 0.09); }
+.opt input:checked + span {
+  border-color: var(--gold);
+  background: rgba(255, 207, 122, 0.14);
+  box-shadow: 0 0 0 1px var(--gold), 0 8px 24px rgba(255, 207, 122, 0.18);
+}
+.opt input:focus-visible + span { outline: 2px solid var(--ice); outline-offset: 3px; }
+
+.ticket {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 22px 22px 20px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 207, 122, 0.2), rgba(159, 214, 255, 0.1));
+  border: 1px dashed rgba(255, 207, 122, 0.6);
+}
+.ticket dl { display: grid; gap: 12px; margin: 0; }
+.ticket dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.ticket dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 18px; line-height: 1.3; }
+.ticket .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.answer {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--snow);
+  font-size: 15px;
+  user-select: all;
+  -webkit-user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.step > * { min-width: 0; }
+
+.game-area {
+  position: relative;
+  height: 290px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(159, 214, 255, 0.1), rgba(15, 58, 51, 0.45));
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.drop {
+  position: absolute;
+  top: 0; left: 0;
+  width: 56px; height: 56px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  will-change: transform;
+}
+.drop svg { width: 40px; height: 40px; pointer-events: none; }
+.drop.heart svg { filter: drop-shadow(0 0 10px rgba(239, 90, 99, 0.7)); }
+.plus {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--gold);
+  pointer-events: none;
+  animation: plus 0.7s ease-out forwards;
+}
+@keyframes plus {
+  to { transform: translateY(-36px); opacity: 0; }
+}
+.game-win {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--gold);
+}
+.game-status { display: grid; gap: 8px; }
+.game-status p { margin: 0; font-size: 14px; color: var(--mist); font-variant-numeric: tabular-nums; }
+.track-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.track-bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: linear-gradient(90deg, var(--berry), var(--gold)); transition: width 0.3s; }
+
+.what-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.what-track::-webkit-scrollbar { display: none; }
+.what-track .opt { flex: 0 0 72%; min-width: 0; scroll-snap-align: center; }
+.what-track .opt span { padding: 0 0 16px; overflow: hidden; justify-content: flex-start; border-radius: 20px; }
+.what-track .opt b, .what-track .opt small { padding: 0 16px; }
+.what-track .opt b { font-family: var(--font-display); font-size: 17px; line-height: 1.25; }
+.art { display: grid; place-items: center; height: 124px; margin-bottom: 12px; }
+.art svg { width: 62px; height: 62px; }
+.car-nav { display: flex; gap: 8px; margin-left: auto; }
+.car-nav button {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+}
+.car-nav button:hover { background: rgba(255, 255, 255, 0.08); }
+
+.dots { display: flex; gap: 8px; }
+.dots i {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.3s, width 0.3s;
+}
+.dots i.on { width: 26px; border-radius: 6px; background: var(--gold); }
+
+.countdown {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mist);
+  text-align: center;
+}
+.countdown b { color: var(--snow); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 420px) {
+  body { font-size: 16px; }
+  .stage { padding-top: 82px; }
+  .card { padding: 28px 20px 24px; border-radius: 24px; }
+  .game-area { height: 230px; }
+  .options.times { grid-template-columns: repeat(2, 1fr); }
+  .actions .btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garland circle, .step, .plus { animation: none; }
+  .plus { display: none; }
+  .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="garland" id="garland" aria-hidden="true"></svg>
+
+<main class="stage">
+  <div class="card" id="card">
+
+    <section class="step" id="step-ask">
+      <p class="eyebrow">У меня к тебе вопрос</p>
+      <h1 tabindex="-1">Пойдёшь со мной на <em>свидание</em>?</h1>
+      <p class="lead">Декабрь, город в огнях, пахнет мандаринами и хвоей. Не хватает только тебя рядом.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="yes" type="button">Да, пойду</button>
+        <button class="btn btn-ghost" id="no" type="button">Нет</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="step" id="step-game" hidden>
+      <p class="eyebrow">Ура! Я очень рад</p>
+      <h2 tabindex="-1">Сначала поймай <em>семь сердец</em></h2>
+      <p class="lead">Нажимай на сердца, пока они падают. Снежинки можно пропускать.</p>
+      <div class="game-area" id="game"></div>
+      <div class="game-status">
+        <div class="track-bar"><i id="game-fill"></i></div>
+        <p id="game-count" aria-live="polite">Поймано 0 из 7</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="game-next" type="button" disabled>Дальше</button>
+        <button class="btn btn-ghost" id="game-skip" type="button">Пропустить игру</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-what" hidden>
+      <p class="eyebrow">Теперь самое приятное</p>
+      <h2 tabindex="-1">Чем займёмся?</h2>
+      <fieldset>
+        <legend>Листай и выбери один вариант</legend>
+        <div class="what-track" id="what-options"></div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn btn-primary" id="to-when" type="button" disabled>Дальше</button>
+        <div class="car-nav">
+          <button type="button" id="car-prev" aria-label="Предыдущий вариант">&#8249;</button>
+          <button type="button" id="car-next" aria-label="Следующий вариант">&#8250;</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-when" hidden>
+      <p class="eyebrow">Почти договорились</p>
+      <h2 tabindex="-1">Когда тебе удобно?</h2>
+      <fieldset>
+        <legend>День</legend>
+        <div class="options days" id="day-options"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Время</legend>
+        <div class="options times" id="time-options"></div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn btn-primary" id="to-done" type="button" disabled>Готово</button>
+        <button class="btn btn-ghost" id="back-what" type="button">Назад</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-done" hidden>
+      <p class="eyebrow">Это свидание</p>
+      <h2 tabindex="-1">Договорились. <em>Жду встречи</em></h2>
+      <div class="ticket">
+        <dl>
+          <div>
+            <dt>Что делаем</dt>
+            <dd id="t-what"></dd>
+          </div>
+          <div class="row">
+            <div>
+              <dt>День</dt>
+              <dd id="t-day"></dd>
+            </div>
+            <div>
+              <dt>Время</dt>
+              <dd id="t-time"></dd>
+            </div>
+          </div>
+        </dl>
+      </div>
+      <p class="lead">Отправь мне свой ответ, чтобы я всё подготовил.</p>
+      <p class="answer" id="answer"></p>
+      <div class="actions">
+        <button class="btn btn-primary" id="copy" type="button">Скопировать ответ</button>
+        <button class="btn btn-ghost" id="back-when" type="button">Изменить</button>
+      </div>
+      <p class="hint" id="copy-hint" aria-live="polite"></p>
+    </section>
+
+  </div>
+
+  <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <p class="countdown" id="countdown"></p>
+</main>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Snow ---------- */
+  var snow = $('snow'), sctx = snow.getContext('2d'), flakes = [], W = 0, H = 0, dpr = 1;
+
+  function sizeCanvas(c) {
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function makeFlake(anywhere) {
+    var depth = Math.random();
+    return {
+      x: Math.random() * W,
+      y: anywhere ? Math.random() * H : -10,
+      r: 0.8 + depth * 2.6,
+      v: 0.35 + depth * 1.1,
+      sway: Math.random() * Math.PI * 2,
+      a: 0.35 + depth * 0.6
+    };
+  }
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    sizeCanvas(snow); sizeCanvas($('confetti'));
+    var want = Math.min(170, Math.round(W * H / 9000));
+    flakes = [];
+    for (var i = 0; i < want; i++) flakes.push(makeFlake(true));
+    drawGarland();
+    if (reduceMotion) drawSnow(false);
+  }
+  function drawSnow(move) {
+    sctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (move) {
+        f.sway += 0.012;
+        f.y += f.v;
+        f.x += Math.sin(f.sway) * 0.45;
+        if (f.y > H + 10) flakes[i] = f = makeFlake(false);
+      }
+      sctx.globalAlpha = f.a;
+      sctx.fillStyle = '#ffffff';
+      sctx.beginPath();
+      sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+  }
+  function snowLoop() { drawSnow(true); requestAnimationFrame(snowLoop); }
+
+  /* ---------- Garland ---------- */
+  function drawGarland() {
+    var svg = $('garland'), colors = ['#ffcf7a', '#ef5a63', '#9fd6ff', '#8fe3b0'];
+    var spans = Math.max(3, Math.round(W / 150)), span = W / spans, d = '', bulbs = '', n = 0;
+    for (var i = 0; i < spans; i++) {
+      var x0 = i * span, x1 = x0 + span, sag = 34 + (i % 2) * 10;
+      d += (i ? '' : 'M0 6 ') + 'Q' + (x0 + span / 2) + ' ' + (6 + sag * 2 - 6) + ' ' + x1 + ' 6 ';
+      [0.2, 0.5, 0.8].forEach(function (t) {
+        var cy = 6, py = 6 + sag * 2 - 6;
+        var x = x0 + span * t;
+        var y = (1 - t) * (1 - t) * cy + 2 * (1 - t) * t * py + t * t * cy;
+        var c = colors[n % colors.length];
+        bulbs += '<circle cx="' + x.toFixed(1) + '" cy="' + (y + 6).toFixed(1) + '" r="5" fill="' + c +
+          '" style="animation-delay:' + (n * 0.37 % 2.6).toFixed(2) + 's;filter:drop-shadow(0 0 7px ' + c + ')"/>';
+        n++;
+      });
+    }
+    svg.setAttribute('viewBox', '0 0 ' + W + ' 70');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = '<path d="' + d + '"/>' + bulbs;
+  }
+
+  /* ---------- Steps ---------- */
+  var order = ['step-ask', 'step-game', 'step-what', 'step-when', 'step-done'];
+  function show(id) {
+    order.forEach(function (s, i) {
+      $(s).hidden = s !== id;
+      $('dots').children[i].className = s === id ? 'on' : '';
+    });
+    var h = $(id).querySelector('h1, h2');
+    if (h) h.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    if (id === 'step-game') startGame(); else stopGame();
+  }
+
+  /* ---------- The "No" button that runs away ---------- */
+  var noBtn = $('no'), yesBtn = $('yes'), hint = $('hint'), dodges = 0, yesScale = 1, noPos = { x: 0, y: 0 };
+  var lines = [
+    'Эта кнопка что-то не нажимается',
+    'Кажется, она тебя боится',
+    'Попробуй соседнюю, она надёжнее',
+    'Снежинки намекают на «Да»',
+    'Она убегает, а я нет',
+    'Ладно, подсказка: золотая кнопка'
+  ];
+  function overlaps(a, b, pad) {
+    return !(a.right < b.left - pad || a.left > b.right + pad || a.bottom < b.top - pad || a.top > b.bottom + pad);
+  }
+  function dodge() {
+    var now = noBtn.getBoundingClientRect();
+    var card = $('card').getBoundingClientRect();
+    /* offsetLeft/Top ignore the transform, so the resting spot stays right mid-flight */
+    var op = noBtn.offsetParent, opr = op.getBoundingClientRect();
+    var base = { left: opr.left + op.clientLeft + noBtn.offsetLeft, top: opr.top + op.clientTop + noBtn.offsetTop, width: now.width, height: now.height };
+    var yes = yesBtn.getBoundingClientRect();
+    var pad = 14, best = null;
+    for (var i = 0; i < 24; i++) {
+      var left = card.left + pad + Math.random() * Math.max(1, card.width - pad * 2 - base.width);
+      var top = card.top + pad + Math.random() * Math.max(1, card.height - pad * 2 - base.height);
+      var r = { left: left, top: top, right: left + base.width, bottom: top + base.height };
+      best = { x: left - base.left, y: top - base.top };
+      if (!overlaps(r, yes, 18) && !overlaps(r, now, 30)) break;
+    }
+    noPos = best;
+    noBtn.style.transition = reduceMotion ? 'none' : '';
+    noBtn.style.transform = 'translate(' + best.x.toFixed(0) + 'px,' + best.y.toFixed(0) + 'px)';
+    hint.textContent = lines[Math.min(dodges, lines.length - 1)];
+    dodges++;
+    yesScale = Math.min(1.25, 1 + dodges * 0.05);
+    yesBtn.style.transform = 'scale(' + yesScale + ')';
+  }
+  noBtn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') dodge(); });
+  noBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); dodge(); });
+  noBtn.addEventListener('click', function (e) { e.preventDefault(); if (e.detail === 0) dodge(); });
+  yesBtn.addEventListener('click', function () { burst(); show('step-game'); });
+
+  /* ---------- Options ---------- */
+  var plans = [
+    { id: 'rink', title: 'Каток и глинтвейн', note: 'Держаться за руки можно официально',
+      bg: 'linear-gradient(150deg,#1d4f7a,#0f2c4a)',
+      art: '<g stroke="#eaf6ff" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.5 12 6l2.5-2.5M9.5 20.500 12 18l2.5 2.5"/></g>' },
+    { id: 'fair', title: 'Ярмарка и какао', note: 'Огни, пряники и маршмеллоу',
+      bg: 'linear-gradient(150deg,#7a3b1d,#3d1a22)',
+      art: '<path fill="#ffcf7a" d="M12 2l2.9 6.3 6.9.8-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.8z"/>' },
+    { id: 'dinner', title: 'Ужин при свечах', note: 'Красиво, тепло и вкусно',
+      bg: 'linear-gradient(150deg,#6b1f3a,#2a1030)',
+      art: '<path fill="#ffcf7a" d="M12 2c2 2.600 3 4.300 3 5.800a3 3 0 0 1-6 0C9 6.300 10 4.600 12 2z"/><rect x="9.500" y="11" width="5" height="11" rx="1.200" fill="#f3f7fc"/>' },
+    { id: 'walk', title: 'Кино и прогулка', note: 'А потом смотреть на гирлянды',
+      bg: 'linear-gradient(150deg,#0f4a41,#0b2230)',
+      art: '<path fill="#f3f7fc" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/><circle cx="17" cy="5" r="1.100" fill="#ffcf7a"/><circle cx="20.500" cy="9" r=".8" fill="#ffcf7a"/>' }
+  ];
+  var times = ['17:00', '18:00', '19:00', '20:00'];
+  var choice = { what: null, day: null, time: null };
+
+  function radio(group, id, value, html) {
+    return '<label class="opt" for="' + id + '"><input type="radio" name="' + group + '" id="' + id +
+      '" value="' + value + '"><span>' + html + '</span></label>';
+  }
+  $('what-options').innerHTML = plans.map(function (p) {
+    return radio('what', 'what-' + p.id, p.title, '<i class="art" style="background:' + p.bg + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + p.art + '</svg></i><b>' + p.title + '</b><small>' + p.note + '</small>');
+  }).join('');
+
+  var now = new Date(), dayHtml = '';
+  for (var i = 1; i <= 6; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    var wd = d.toLocaleDateString('ru-RU', { weekday: 'short' });
+    var full = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    var mon = d.toLocaleDateString('ru-RU', { month: 'short' }).replace('.', '');
+    dayHtml += radio('day', 'day-' + i, full, '<small>' + wd + '</small><b>' + d.getDate() + '</b><small>' + mon + '</small>');
+  }
+  $('day-options').innerHTML = dayHtml;
+  $('time-options').innerHTML = times.map(function (t) {
+    return radio('time', 'time-' + t.replace(':', ''), t, '<b>' + t + '</b>');
+  }).join('');
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'radio') return;
+    choice[t.name] = t.value;
+    if (t.name === 'what') t.parentNode.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+    $('to-when').disabled = !choice.what;
+    $('to-done').disabled = !(choice.day && choice.time);
+  });
+
+  $('to-when').addEventListener('click', function () { show('step-when'); });
+  $('back-what').addEventListener('click', function () { show('step-what'); });
+  $('back-when').addEventListener('click', function () { $('copy-hint').textContent = ''; show('step-when'); });
+  $('to-done').addEventListener('click', function () {
+    $('t-what').textContent = choice.what;
+    $('t-day').textContent = choice.day;
+    $('t-time').textContent = choice.time;
+    $('answer').textContent = 'Да, я пойду с тобой на свидание! ' + choice.what + ', ' + choice.day + ' в ' + choice.time + '.';
+    show('step-done');
+    burst();
+  });
+
+  $('copy').addEventListener('click', function () {
+    var text = $('answer').textContent, out = $('copy-hint');
+    var fail = function () { out.textContent = 'Не получилось скопировать. Выдели текст выше или сделай скриншот'; };
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        out.textContent = 'Скопировано. Теперь отправь это мне';
+      }, fail);
+    } catch (err) { fail(); }
+  });
+
+  /* ---------- Carousel ---------- */
+  var track = $('what-options');
+  function slide(dir) {
+    var card = track.querySelector('.opt');
+    if (!card) return;
+    track.scrollBy({ left: dir * (card.getBoundingClientRect().width + 12), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  $('car-prev').addEventListener('click', function () { slide(-1); });
+  $('car-next').addEventListener('click', function () { slide(1); });
+
+  /* ---------- Mini game: catch seven hearts ---------- */
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ef5a63" d="M12 21.350l-1.450-1.320C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540L12 21.350z"/></svg>';
+  var FLAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#eaf6ff" stroke-width="1.800" stroke-linecap="round" fill="none" d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9"/></svg>';
+  var gameEl = $('game');
+  var game = { items: [], running: false, won: false, caught: 0, goal: 7, last: 0, spawnAt: 0 };
+
+  function startGame() {
+    if (game.won || game.running) return;
+    game.running = true;
+    game.last = performance.now();
+    game.spawnAt = game.last + 200;
+    requestAnimationFrame(gameLoop);
+  }
+  function stopGame() { game.running = false; }
+  function spawn() {
+    var heart = Math.random() < 0.62;
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.tabIndex = -1;
+    el.className = 'drop ' + (heart ? 'heart' : 'flake');
+    el.setAttribute('aria-label', heart ? 'Сердце' : 'Снежинка');
+    el.innerHTML = heart ? HEART : FLAKE;
+    var it = {
+      el: el, heart: heart,
+      x: Math.random() * Math.max(1, gameEl.clientWidth - 56),
+      y: -56,
+      v: (reduceMotion ? 60 : 85) + Math.random() * 60,
+      ph: Math.random() * 6
+    };
+    el._it = it;
+    el.style.transform = 'translate(' + it.x + 'px,' + it.y + 'px)';
+    gameEl.appendChild(el);
+    game.items.push(it);
+  }
+  function dropItem(it) {
+    if (it.el.parentNode) it.el.parentNode.removeChild(it.el);
+    var i = game.items.indexOf(it);
+    if (i >= 0) game.items.splice(i, 1);
+  }
+  function gameLoop(t) {
+    if (!game.running) return;
+    var dt = Math.min(50, t - game.last) / 1000;
+    game.last = t;
+    if (t >= game.spawnAt) { spawn(); game.spawnAt = t + 480 + Math.random() * 320; }
+    var h = gameEl.clientHeight;
+    game.items.slice().forEach(function (it) {
+      it.y += it.v * dt;
+      it.ph += dt * 2;
+      if (it.y > h) { dropItem(it); return; }
+      it.el.style.transform = 'translate(' + (it.x + Math.sin(it.ph) * 8).toFixed(1) + 'px,' + it.y.toFixed(1) + 'px)';
+    });
+    requestAnimationFrame(gameLoop);
+  }
+  function winGame() {
+    game.won = true;
+    stopGame();
+    game.items.slice().forEach(dropItem);
+    gameEl.innerHTML = '<div class="game-win">Все семь у тебя.<br>И моё тоже</div>';
+    $('game-count').textContent = 'Поймано 7 из 7. Можно идти дальше';
+    $('game-next').disabled = false;
+    $('game-skip').hidden = true;
+    $('game-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    burst();
+  }
+  gameEl.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest ? e.target.closest('.drop') : null;
+    if (!el || !el._it || game.won) return;
+    e.preventDefault();
+    var it = el._it;
+    if (it.heart) {
+      game.caught++;
+      var plus = document.createElement('span');
+      plus.className = 'plus';
+      plus.textContent = '+1';
+      plus.style.left = (it.x + 16) + 'px';
+      plus.style.top = Math.max(0, it.y) + 'px';
+      gameEl.appendChild(plus);
+      setTimeout(function () { if (plus.parentNode) plus.parentNode.removeChild(plus); }, 750);
+      $('game-fill').style.width = (game.caught / game.goal * 100) + '%';
+      $('game-count').textContent = 'Поймано ' + game.caught + ' из ' + game.goal;
+    }
+    dropItem(it);
+    if (game.caught >= game.goal) winGame();
+  });
+  $('game-next').addEventListener('click', function () { show('step-what'); });
+  $('game-skip').addEventListener('click', function () { show('step-what'); });
+
+  /* ---------- Confetti ---------- */
+  var conf = $('confetti'), cctx = conf.getContext('2d'), bits = [], confRunning = false;
+  function burst() {
+    if (reduceMotion) return;
+    var colors = ['#ffcf7a', '#ef5a63', '#9fd6ff', '#8fe3b0', '#ffffff'];
+    for (var i = 0; i < 110; i++) {
+      var ang = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 9;
+      bits.push({
+        x: W / 2, y: H * 0.42,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 4,
+        s: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        c: colors[i % colors.length], life: 1
+      });
+    }
+    if (!confRunning) { confRunning = true; requestAnimationFrame(confLoop); }
+  }
+  function confLoop() {
+    cctx.clearRect(0, 0, W, H);
+    bits = bits.filter(function (b) { return b.life > 0 && b.y < H + 20; });
+    bits.forEach(function (b) {
+      b.vy += 0.22; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life -= 0.008;
+      cctx.save();
+      cctx.globalAlpha = Math.max(0, Math.min(1, b.life * 1.6));
+      cctx.translate(b.x, b.y);
+      cctx.rotate(b.rot);
+      cctx.fillStyle = b.c;
+      cctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+      cctx.restore();
+    });
+    if (bits.length) requestAnimationFrame(confLoop);
+    else { confRunning = false; cctx.clearRect(0, 0, W, H); }
+  }
+
+  /* ---------- Countdown to New Year ---------- */
+  (function () {
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var el = $('countdown');
+    if (today.getMonth() === 0 && today.getDate() <= 14) { el.textContent = 'С Новым годом!'; return; }
+    var days = Math.round((new Date(today.getFullYear() + 1, 0, 1) - today) / 86400000);
+    var m10 = days % 10, m100 = days % 100;
+    var word = (m10 === 1 && m100 !== 11) ? 'день' : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'дня' : 'дней';
+    el.innerHTML = 'До Нового года <b>' + days + '</b> ' + word;
+  })();
+
+  window.addEventListener('resize', resize);
+  resize();
+  if (!reduceMotion) requestAnimationFrame(snowLoop);
+})();
+</script>
+</body>
+</html>
